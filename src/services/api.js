@@ -1,0 +1,84 @@
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+
+class ApiService {
+  async request(endpoint, options = {}) {
+    const url = `${API_BASE_URL}${endpoint}`;
+    const config = {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+      ...options,
+    };
+
+    try {
+      const response = await fetch(url, config);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Something went wrong');
+      }
+
+      return data;
+    } catch (error) {
+      console.error('API Error:', error);
+      throw error;
+    }
+  }
+
+  // Book endpoints
+  async getAllBooks(status = null, search = null) {
+    const params = new URLSearchParams();
+    if (status && status !== 'all') params.append('status', status);
+    if (search) params.append('search', search);
+
+    const queryString = params.toString();
+    const endpoint = `/books${queryString ? `?${queryString}` : ''}`;
+    
+    const response = await this.request(endpoint);
+    return response.data || [];
+  }
+
+  async getBookById(id) {
+    const response = await this.request(`/books/${id}`);
+    return response.data;
+  }
+
+  async createBook(bookData) {
+    const response = await this.request('/books', {
+      method: 'POST',
+      body: JSON.stringify(bookData),
+    });
+    return response.data;
+  }
+
+  async updateBook(id, bookData) {
+    const response = await this.request(`/books/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(bookData),
+    });
+    return response.data;
+  }
+
+  async deleteBook(id) {
+    const response = await this.request(`/books/${id}`, {
+      method: 'DELETE',
+    });
+    return response;
+  }
+
+  async toggleBookStatus(id) {
+    const response = await this.request(`/books/${id}/status`, {
+      method: 'PATCH',
+    });
+    return response.data;
+  }
+}
+
+export default new ApiService();
+
+
+
+
+
+

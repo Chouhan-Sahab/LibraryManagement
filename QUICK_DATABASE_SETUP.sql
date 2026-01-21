@@ -1,0 +1,68 @@
+-- QUICK DATABASE SETUP SCRIPT
+-- Copy and paste this entire file into MySQL command line or Workbench
+-- Then run it to initialize all tables
+
+CREATE DATABASE IF NOT EXISTS library_management;
+USE library_management;
+
+-- Books table
+CREATE TABLE IF NOT EXISTS books (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    author VARCHAR(255) NOT NULL,
+    isbn VARCHAR(50) NOT NULL UNIQUE,
+    category VARCHAR(100) NOT NULL,
+    status ENUM('available', 'borrowed') DEFAULT 'available',
+    published_year INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_title (title),
+    INDEX idx_author (author),
+    INDEX idx_isbn (isbn),
+    INDEX idx_status (status),
+    INDEX idx_category (category)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Borrowers table
+CREATE TABLE IF NOT EXISTS borrowers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE,
+    phone VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Borrowing history table
+CREATE TABLE IF NOT EXISTS borrowing_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    book_id INT NOT NULL,
+    borrower_id INT,
+    borrowed_date DATE NOT NULL,
+    due_date DATE,
+    returned_date DATE,
+    status ENUM('borrowed', 'returned', 'overdue') DEFAULT 'borrowed',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+    FOREIGN KEY (borrower_id) REFERENCES borrowers(id) ON DELETE SET NULL,
+    INDEX idx_book_id (book_id),
+    INDEX idx_borrower_id (borrower_id),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Insert sample books
+INSERT INTO books (title, author, isbn, category, status, published_year) VALUES
+('The Great Gatsby', 'F. Scott Fitzgerald', '978-0-7432-7356-5', 'Fiction', 'available', 1925),
+('To Kill a Mockingbird', 'Harper Lee', '978-0-06-112008-4', 'Fiction', 'borrowed', 1960),
+('1984', 'George Orwell', '978-0-452-28423-4', 'Dystopian Fiction', 'available', 1949),
+('Pride and Prejudice', 'Jane Austen', '978-0-14-143951-8', 'Romance', 'available', 1813),
+('The Catcher in the Rye', 'J.D. Salinger', '978-0-316-76948-0', 'Fiction', 'borrowed', 1951),
+('The Lord of the Rings', 'J.R.R. Tolkien', '978-0-544-00016-1', 'Fantasy', 'available', 1954),
+('Harry Potter and the Sorcerer''s Stone', 'J.K. Rowling', '978-0-7475-3269-6', 'Fantasy', 'available', 2005),
+('The Hobbit', 'J.R.R. Tolkien', '978-0-544-00015-4', 'Fantasy', 'borrowed', 1937)
+ON DUPLICATE KEY UPDATE title=title;
+
+-- Verify
+SELECT 'Database initialized successfully!' AS Status;
+SELECT COUNT(*) AS Total_Books FROM books;
+SHOW TABLES;
